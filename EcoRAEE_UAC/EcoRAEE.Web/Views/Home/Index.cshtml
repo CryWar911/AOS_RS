@@ -1,0 +1,131 @@
+﻿@model InicioViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var ind = Model.Indicadores;
+    var proximas = Model.Campanas.Where(c => c.Estado != "Finalizada").OrderBy(c => c.Fecha).Take(3).ToList();
+    var recientes = Model.Campanas.Where(c => c.Estado == "Finalizada").Take(3).ToList();
+}
+
+<section class="hero p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-success mb-2">Responsabilidad Social Universitaria</span>
+            <h1 class="display-6 fw-semibold">Gestión y sensibilización del manejo de RAEE</h1>
+            <p class="lead mb-4">
+                Los <strong>Residuos de Aparatos Eléctricos y Electrónicos</strong> (celulares, computadoras, pilas, cables…)
+                contienen sustancias peligrosas que no deben ir a la basura común. En la Universidad Andina del Cusco
+                los recolectamos y los derivamos a operadores autorizados.
+            </p>
+            <a class="btn btn-light btn-lg me-2" asp-controller="Materiales" asp-action="Index"><i class="bi bi-book"></i> Aprende sobre RAEE</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-outline-light btn-lg" asp-controller="Cuenta" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Ingresar</a>
+            }
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <i class="bi bi-recycle" style="font-size: 9rem; opacity: .85;"></i>
+        </div>
+    </div>
+</section>
+
+<h2 class="h5 text-eco mb-3"><i class="bi bi-graph-up-arrow"></i> Nuestro impacto</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card kpi p-3 h-100">
+            <i class="bi bi-box-seam icono"></i>
+            <div class="valor mt-2">@ind.TotalKg.ToString("N1") kg</div>
+            <div class="etiqueta">de RAEE recolectados</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi p-3 h-100">
+            <i class="bi bi-phone icono"></i>
+            <div class="valor mt-2">@ind.TotalUnidades.ToString("N0")</div>
+            <div class="etiqueta">aparatos recuperados</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi p-3 h-100">
+            <i class="bi bi-megaphone icono"></i>
+            <div class="valor mt-2">@ind.PersonasSensibilizadas.ToString("N0")</div>
+            <div class="etiqueta">personas sensibilizadas</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi p-3 h-100">
+            <i class="bi bi-people icono"></i>
+            <div class="valor mt-2">@ind.TotalParticipantes</div>
+            <div class="etiqueta">participantes (@ind.Beneficiarios ciudadanos beneficiarios)</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h5 text-eco"><i class="bi bi-calendar-event"></i> Próximas campañas</h2>
+                @if (proximas.Count == 0)
+                {
+                    <p class="text-muted mb-0">No hay campañas programadas por el momento.</p>
+                }
+                @foreach (var c in proximas)
+                {
+                    <div class="border-start border-4 border-success ps-3 py-2 mb-3">
+                        <div class="fw-semibold">@c.Nombre</div>
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar3"></i> @c.Fecha.ToString("dddd dd 'de' MMMM 'de' yyyy")
+                            · <i class="bi bi-geo-alt"></i> @c.Lugar
+                        </div>
+                        @if (!string.IsNullOrEmpty(c.Descripcion))
+                        {
+                            <div class="small mt-1">@c.Descripcion</div>
+                        }
+                    </div>
+                }
+                @if (recientes.Count > 0)
+                {
+                    <h3 class="h6 mt-4 text-muted">Campañas realizadas</h3>
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var c in recientes)
+                        {
+                            <li class="mb-1"><i class="bi bi-check-circle text-success"></i> @c.Nombre — <strong>@c.TotalKg.ToString("N1") kg</strong> recolectados</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h5 text-eco"><i class="bi bi-book"></i> Material educativo</h2>
+                <ul class="list-group list-group-flush">
+                    @foreach (var m in Model.Materiales)
+                    {
+                        <li class="list-group-item px-0 d-flex gap-3 align-items-start">
+                            <i class="bi @Ui.IconoMaterial(m.Tipo) fs-4"></i>
+                            <div>
+                                <a href="@m.Url" target="_blank" rel="noopener" class="fw-semibold text-decoration-none">@m.Titulo</a>
+                                <div class="small text-muted">@m.Tipo · @m.FechaPublicacion.ToString("dd/MM/yyyy")</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+                <a class="btn btn-outline-eco btn-sm mt-3" asp-controller="Materiales" asp-action="Index">Ver todo el material</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-sombra mt-4">
+    <div class="card-body">
+        <h2 class="h5 text-eco"><i class="bi bi-lightbulb"></i> ¿Qué puedo hacer con mis RAEE?</h2>
+        <div class="row g-3 small">
+            <div class="col-md-3"><strong>1. No los botes</strong><br />No los mezcles con la basura común ni los quemes.</div>
+            <div class="col-md-3"><strong>2. Sepáralos</strong><br />Guarda pilas, cables y equipos en un lugar seco y seguro.</div>
+            <div class="col-md-3"><strong>3. Borra tus datos</strong><br />Antes de entregar celulares o computadoras, elimina tu información.</div>
+            <div class="col-md-3"><strong>4. Entrégalos</strong><br />Llévalos a una campaña EcoRAEE UAC o a un punto de acopio autorizado.</div>
+        </div>
+    </div>
+</div>

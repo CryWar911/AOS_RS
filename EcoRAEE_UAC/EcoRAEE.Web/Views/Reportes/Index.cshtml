@@ -1,0 +1,208 @@
+@model ReporteGeneralDto
+@{
+    ViewData["Title"] = "Reportes RSU";
+    var ind = Model.Indicadores;
+    var es = System.Globalization.CultureInfo.GetCultureInfo("es-PE");
+    string Mes(string m) => DateTime.TryParse(m + "-01", out var f) ? es.TextInfo.ToTitleCase(f.ToString("MMM yyyy", es)) : m;
+}
+<div class="page-title">
+    <div>
+        <h1><i class="bi bi-bar-chart-line"></i> Reportes e indicadores de impacto</h1>
+        <div class="small text-muted">Comisión de Responsabilidad Social Universitaria · Actualizado: @Model.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+    <a class="btn btn-danger" asp-action="ExportarPdf"><i class="bi bi-file-earmark-pdf"></i> Exportar a PDF</a>
+</div>
+
+<!-- Indicadores (stat tiles) -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card kpi p-3 h-100"><div class="etiqueta">RAEE recolectados</div><div class="valor">@ind.TotalKg.ToString("N1") kg</div><div class="etiqueta">@ind.TotalUnidades.ToString("N0") aparatos</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi p-3 h-100"><div class="etiqueta">Cumplimiento de metas</div><div class="valor">@ind.AvanceMetaGlobal.ToString("0.#") %</div><div class="etiqueta">@ind.CampanasFinalizadas de @ind.TotalCampanas campañas finalizadas</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi p-3 h-100"><div class="etiqueta">Personas sensibilizadas</div><div class="valor">@ind.PersonasSensibilizadas.ToString("N0")</div><div class="etiqueta">en @ind.TotalActividades actividades</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi p-3 h-100"><div class="etiqueta">Participantes</div><div class="valor">@ind.TotalParticipantes</div><div class="etiqueta">@ind.Estudiantes est. · @ind.Docentes doc. · @ind.Beneficiarios benef.</div></div></div>
+</div>
+
+<div class="row g-4">
+    <!-- RAEE por tipo -->
+    <div class="col-lg-6">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold">RAEE recolectados por tipo de residuo (kg)</h2>
+                <div class="chart-box"><canvas id="chTipo" role="img" aria-label="Kilogramos de RAEE por tipo de residuo"></canvas></div>
+                <details class="mt-2 small">
+                    <summary>Ver tabla</summary>
+                    <table class="table table-sm mt-2 tabular">
+                        <thead><tr><th>Tipo</th><th class="text-end">Unidades</th><th class="text-end">kg</th></tr></thead>
+                        <tbody>@foreach (var t in Model.RaeePorTipo) { <tr><td>@t.Tipo</td><td class="text-end">@t.Unidades</td><td class="text-end">@t.Kg.ToString("N2")</td></tr> }</tbody>
+                    </table>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- RAEE por mes -->
+    <div class="col-lg-6">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold">Evolución mensual de la recolección (kg)</h2>
+                <div class="chart-box"><canvas id="chMes" role="img" aria-label="Kilogramos de RAEE recolectados por mes"></canvas></div>
+                <details class="mt-2 small">
+                    <summary>Ver tabla</summary>
+                    <table class="table table-sm mt-2 tabular">
+                        <thead><tr><th>Mes</th><th class="text-end">Unidades</th><th class="text-end">kg</th></tr></thead>
+                        <tbody>@foreach (var m in Model.RaeePorMes) { <tr><td>@Mes(m.Mes)</td><td class="text-end">@m.Unidades</td><td class="text-end">@m.Kg.ToString("N2")</td></tr> }</tbody>
+                    </table>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participantes por campaña -->
+    <div class="col-lg-7">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold">Participantes por campaña</h2>
+                <div class="chart-box"><canvas id="chCampana" role="img" aria-label="Participantes por campaña según tipo"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actividades por tipo -->
+    <div class="col-lg-5">
+        <div class="card card-sombra h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold">Actividades de sensibilización por tipo</h2>
+                <div class="chart-box"><canvas id="chActividad" role="img" aria-label="Número de actividades por tipo"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla resumen -->
+    <div class="col-12">
+        <div class="card card-sombra">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold">Resumen por campaña</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover tabular mb-0">
+                        <thead>
+                            <tr>
+                                <th>Campaña</th><th>Fecha</th><th>Estado</th>
+                                <th class="text-end">Estudiantes</th><th class="text-end">Docentes</th><th class="text-end">Beneficiarios</th>
+                                <th class="text-end">Asistieron</th><th class="text-end">Actividades</th><th class="text-end">Sensibilizados</th>
+                                <th class="text-end">kg</th><th style="min-width: 140px;">Meta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.ParticipantesPorCampana)
+                            {
+                                var pct = Math.Min(100, c.AvanceMeta);
+                                <tr>
+                                    <td>@c.Campana</td>
+                                    <td>@c.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="badge @Ui.ClaseEstado(c.Estado)">@c.Estado</span></td>
+                                    <td class="text-end">@c.Estudiantes</td>
+                                    <td class="text-end">@c.Docentes</td>
+                                    <td class="text-end">@c.Beneficiarios</td>
+                                    <td class="text-end">@c.Asistentes</td>
+                                    <td class="text-end">@c.Actividades</td>
+                                    <td class="text-end">@c.PersonasSensibilizadas.ToString("N0")</td>
+                                    <td class="text-end">@c.KgRecolectados.ToString("N1")</td>
+                                    <td>
+                                        @if (c.MetaKg > 0)
+                                        {
+                                            <div class="small">@c.AvanceMeta.ToString("0.#") % de @c.MetaKg.ToString("N0") kg</div>
+                                            <div class="progress" style="height: 5px;" role="progressbar" aria-label="Avance de meta" aria-valuenow="@((int)pct)" aria-valuemin="0" aria-valuemax="100">
+                                                <div class="progress-bar bg-success" style="width: @pct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                            </div>
+                                        }
+                                        else { <span class="text-muted">—</span> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            // Paleta: serie única en azul; tres series en orden fijo azul / naranja / aqua
+            const C = { s1: '#257de0', s2: '#f47230', s3: '#00b894', texto: '#666666', grilla: '#e7e7e7', eje: '#c2c2c2' };
+            Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+            Chart.defaults.color = C.texto;
+            Chart.defaults.plugins.tooltip.backgroundColor = '#191919';
+            Chart.defaults.plugins.tooltip.padding = 10;
+
+            const fmt = (v, d = 1) => Number(v).toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: d });
+            const ejes = (horizontal, sufijo) => {
+                const valor = { beginAtZero: true, grid: { color: C.grilla }, border: { display: false },
+                                ticks: { callback: v => fmt(v) + (sufijo || '') } };
+                const categoria = { grid: { display: false }, border: { color: C.eje } };
+                return horizontal ? { x: valor, y: categoria } : { x: categoria, y: valor };
+            };
+            const barra = { borderRadius: 4, borderSkipped: 'start', maxBarThickness: 26 };
+
+            const tipos = @Json.Serialize(Model.RaeePorTipo);
+            const meses = @Json.Serialize(Model.RaeePorMes.Select(m => new { mes = Mes(m.Mes), m.Kg, m.Unidades }));
+            const campanas = @Json.Serialize(Model.ParticipantesPorCampana);
+            const actividades = @Json.Serialize(Model.ActividadesPorTipo);
+
+            // 1. RAEE por tipo (barras horizontales, una serie)
+            new Chart(document.getElementById('chTipo'), {
+                type: 'bar',
+                data: { labels: tipos.map(t => t.tipo),
+                        datasets: [{ label: 'kg', data: tipos.map(t => t.kg), backgroundColor: C.s1, ...barra }] },
+                options: { indexAxis: 'y', maintainAspectRatio: false, scales: ejes(true, ' kg'),
+                    plugins: { legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => ` ${fmt(ctx.raw, 2)} kg · ${tipos[ctx.dataIndex].unidades} unidades` } } } }
+            });
+
+            // 2. RAEE por mes (columnas, una serie)
+            new Chart(document.getElementById('chMes'), {
+                type: 'bar',
+                data: { labels: meses.map(m => m.mes),
+                        datasets: [{ label: 'kg', data: meses.map(m => m.kg), backgroundColor: C.s1, ...barra }] },
+                options: { maintainAspectRatio: false, scales: ejes(false, ' kg'),
+                    plugins: { legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => ` ${fmt(ctx.raw, 2)} kg · ${meses[ctx.dataIndex].unidades} unidades` } } } }
+            });
+
+            // 3. Participantes por campaña (barras apiladas, tres series con leyenda)
+            const apilada = { ...barra, borderSkipped: false, borderRadius: 0, borderColor: '#ffffff', borderWidth: { right: 2 } };
+            new Chart(document.getElementById('chCampana'), {
+                type: 'bar',
+                data: {
+                    labels: campanas.map(c => c.campana),
+                    datasets: [
+                        { label: 'Estudiantes', data: campanas.map(c => c.estudiantes), backgroundColor: C.s1, ...apilada },
+                        { label: 'Docentes', data: campanas.map(c => c.docentes), backgroundColor: C.s2, ...apilada },
+                        { label: 'Beneficiarios', data: campanas.map(c => c.beneficiarios), backgroundColor: C.s3, ...apilada }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y', maintainAspectRatio: false,
+                    scales: { x: { ...ejes(true).x, stacked: true, ticks: { precision: 0 } },
+                              y: { ...ejes(true).y, stacked: true,
+                                   ticks: { callback: function (v) { const l = this.getLabelForValue(v); return l.length > 28 ? l.slice(0, 27) + '…' : l; } } } },
+                    interaction: { mode: 'index', axis: 'y', intersect: false },
+                    plugins: { legend: { position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12 } },
+                        tooltip: { callbacks: { footer: items => 'Total: ' + items.reduce((s, i) => s + i.raw, 0) } } }
+                }
+            });
+
+            // 4. Actividades por tipo (barras horizontales, una serie)
+            new Chart(document.getElementById('chActividad'), {
+                type: 'bar',
+                data: { labels: actividades.map(a => a.etiqueta),
+                        datasets: [{ label: 'Actividades', data: actividades.map(a => a.cantidad), backgroundColor: C.s1, ...barra }] },
+                options: { indexAxis: 'y', maintainAspectRatio: false,
+                    scales: { x: { ...ejes(true).x, ticks: { precision: 0 } }, y: ejes(true).y },
+                    plugins: { legend: { display: false } } }
+            });
+        })();
+    </script>
+}

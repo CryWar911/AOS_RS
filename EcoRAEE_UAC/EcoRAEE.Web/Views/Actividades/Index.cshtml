@@ -1,0 +1,57 @@
+@model List<ActividadDto>
+@{
+    ViewData["Title"] = "Actividades de sensibilización";
+    var gestiona = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Docente);
+}
+<div class="page-title">
+    <h1><i class="bi bi-megaphone"></i> Actividades de sensibilización</h1>
+    <a class="btn btn-eco" asp-action="Crear"><i class="bi bi-plus-lg"></i> Registrar actividad</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <select name="campanaId" asp-items="ViewBag.Campanas" class="form-select" onchange="this.form.submit()" aria-label="Filtrar por campaña">
+            <option value="">Todas las campañas</option>
+        </select>
+    </div>
+</form>
+
+<div class="card card-sombra">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Fecha</th><th>Actividad</th><th>Tipo</th><th>Campaña</th><th>Responsable</th><th class="text-end">Sensibilizados</th><th>Evidencia</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <div class="fw-semibold">@a.Titulo</div>
+                            <div class="small text-muted"><i class="bi bi-geo-alt"></i> @a.Lugar</div>
+                        </td>
+                        <td>@a.Tipo</td>
+                        <td class="small">@a.CampanaNombre</td>
+                        <td>@a.Responsable</td>
+                        <td class="text-end tabular">@a.NumeroAsistentes.ToString("N0")</td>
+                        <td>@if (!string.IsNullOrEmpty(a.EvidenciaUrl)) { <a href="@a.EvidenciaUrl" target="_blank" rel="noopener"><i class="bi bi-images"></i> Ver</a> }</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@a.Id" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                            @if (gestiona)
+                            {
+                                <partial name="_BotonEliminar" model='("Eliminar", a.Id, "¿Eliminar esta actividad?")' />
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-muted p-3">No hay actividades registradas.</td></tr>
+                }
+            </tbody>
+            @if (Model.Count > 0)
+            {
+                <tfoot><tr class="fw-semibold"><td colspan="5">Total (@Model.Count actividades)</td><td class="text-end tabular">@Model.Sum(a => a.NumeroAsistentes).ToString("N0")</td><td colspan="2"></td></tr></tfoot>
+            }
+        </table>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+@model UsuarioDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Nuevo usuario" : "Editar usuario";
+}
+<div class="page-title">
+    <h1><i class="bi bi-person-gear"></i> @ViewData["Title"]</h1>
+</div>
+
+<div class="card card-sombra">
+    <div class="card-body">
+        <form asp-action="@(nuevo ? "Crear" : "Editar")" asp-route-id="@(nuevo ? null : Model.Id)" method="post" autocomplete="off">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NombreCompleto" class="form-label"></label>
+                    <input asp-for="NombreCompleto" class="form-control" />
+                    <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" type="email" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Rol" class="form-label"></label>
+                    <select asp-for="Rol" asp-items="Ui.Lista(Roles.Lista)" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                    @if (!nuevo)
+                    {
+                        <div class="form-text">Déjela vacía para conservar la contraseña actual.</div>
+                    }
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check form-switch">
+                        <input asp-for="Activo" class="form-check-input" role="switch" />
+                        <label asp-for="Activo" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-eco"><i class="bi bi-save"></i> Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

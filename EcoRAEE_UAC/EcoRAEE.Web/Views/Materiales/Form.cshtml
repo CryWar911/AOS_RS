@@ -1,0 +1,56 @@
+@model MaterialDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Publicar material" : "Editar material";
+}
+<div class="page-title">
+    <h1><i class="bi bi-book"></i> @ViewData["Title"]</h1>
+</div>
+
+<div class="card card-sombra">
+    <div class="card-body">
+        <form asp-action="@(nuevo ? "Crear" : "Editar")" asp-route-id="@(nuevo ? null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Titulo" class="form-label"></label>
+                    <input asp-for="Titulo" class="form-control" />
+                    <span asp-validation-for="Titulo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Tipo" class="form-label"></label>
+                    <select asp-for="Tipo" asp-items="Ui.Lista(Catalogos.TiposMaterial)" class="form-select"></select>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Url" class="form-label"></label>
+                    <input asp-for="Url" class="form-control" placeholder="https://www.youtube.com/watch?v=...  o  https://drive.google.com/..." />
+                    <span asp-validation-for="Url" class="text-danger small"></span>
+                    <div class="form-text">Por ahora el material se publica como enlace a YouTube, Google Drive u otra página web.</div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Descripcion" class="form-label"></label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="FechaPublicacion" class="form-label"></label>
+                    <input asp-for="FechaPublicacion" class="form-control" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check form-switch">
+                        <input asp-for="Publicado" class="form-check-input" role="switch" />
+                        <label asp-for="Publicado" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-eco"><i class="bi bi-save"></i> Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

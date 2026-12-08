@@ -1,0 +1,39 @@
+@model LoginRequest
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="card card-sombra login-card mx-auto mt-3">
+    <div class="card-body p-4">
+        <div class="text-center mb-3">
+            <i class="bi bi-recycle text-eco" style="font-size: 3rem;"></i>
+            <h1 class="h4 mt-2 mb-0">EcoRAEE UAC</h1>
+            <p class="text-muted small">Ingrese con su cuenta institucional</p>
+        </div>
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
+                <input asp-for="Correo" class="form-control" placeholder="usuario@uandina.edu.pe" autofocus />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-eco w-100"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+        </form>
+    </div>
+    <div class="card-footer bg-white small text-muted">
+        <strong>Usuarios de demostración</strong>
+        <table class="table table-sm small mb-0 mt-1">
+            <tr><td>Administrador</td><td>admin@uandina.edu.pe</td><td>Admin123*</td></tr>
+            <tr><td>Docente</td><td>docente@uandina.edu.pe</td><td>Docente123*</td></tr>
+            <tr><td>Estudiante</td><td>estudiante@uandina.edu.pe</td><td>Estudiante123*</td></tr>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

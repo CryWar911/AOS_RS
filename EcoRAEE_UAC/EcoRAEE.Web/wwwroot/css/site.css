@@ -1,0 +1,60 @@
+:root {
+    --eco-verde: #1b5e20;
+    --eco-verde-2: #2e7d32;
+    --eco-verde-claro: #e8f5e9;
+}
+
+html { font-size: 15px; }
+body { background: #f6f8f6; }
+
+.bg-eco { background: linear-gradient(90deg, var(--eco-verde), var(--eco-verde-2)); }
+.text-eco { color: var(--eco-verde) !important; }
+
+.btn-eco { background: var(--eco-verde-2); border-color: var(--eco-verde-2); color: #fff; }
+.btn-eco:hover, .btn-eco:focus { background: var(--eco-verde); border-color: var(--eco-verde); color: #fff; }
+.btn-outline-eco { border-color: var(--eco-verde-2); color: var(--eco-verde-2); }
+.btn-outline-eco:hover { background: var(--eco-verde-2); color: #fff; }
+
+.navbar .nav-link.active { font-weight: 600; border-bottom: 2px solid #fff; }
+
+/* Hero de la página de inicio */
+.hero {
+    background: linear-gradient(135deg, var(--eco-verde) 0%, #388e3c 60%, #66bb6a 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+.hero .lead { opacity: .92; }
+
+/* Tarjetas de indicadores (stat tiles) */
+.kpi { border: 0; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.kpi .valor { font-size: 1.9rem; font-weight: 600; color: #191919; line-height: 1.1; }
+.kpi .etiqueta { font-size: .85rem; color: #666; }
+.kpi .icono { font-size: 1.5rem; color: var(--eco-verde-2); }
+
+.card { border-radius: .75rem; }
+.card-sombra { border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+.table thead th { font-size: .85rem; color: #555; font-weight: 600; white-space: nowrap; }
+.table td { vertical-align: middle; }
+
+.page-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+.page-title h1 { font-size: 1.5rem; margin: 0; color: var(--eco-verde); }
+
+.material-icono { font-size: 2rem; }
+
+/* Etiquetas de color (equivalentes a text-bg-* de Bootstrap 5.2+, la plantilla trae 5.1) */
+.text-bg-primary { color: #fff !important; background-color: #0d6efd !important; }
+.text-bg-secondary { color: #fff !important; background-color: #6c757d !important; }
+.text-bg-success { color: #fff !important; background-color: #198754 !important; }
+.text-bg-danger { color: #fff !important; background-color: #dc3545 !important; }
+.text-bg-warning { color: #000 !important; background-color: #ffc107 !important; }
+.text-bg-info { color: #000 !important; background-color: #0dcaf0 !important; }
+.text-bg-light { color: #000 !important; background-color: #f8f9fa !important; border: 1px solid #dee2e6; }
+
+/* Gráficos de reportes */
+.chart-box { position: relative; height: 300px; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.login-card { max-width: 420px; }
+
+.form-label { font-weight: 500; }

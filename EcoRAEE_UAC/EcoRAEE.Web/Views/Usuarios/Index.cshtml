@@ -1,0 +1,43 @@
+@model List<UsuarioDto>
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="page-title">
+    <h1><i class="bi bi-person-gear"></i> Usuarios y roles</h1>
+    <a class="btn btn-eco" asp-action="Crear"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+</div>
+
+<div class="card card-sombra">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registrado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td>@u.NombreCompleto</td>
+                        <td>@u.Correo</td>
+                        <td>@u.Rol</td>
+                        <td>@if (u.Activo) { <span class="badge text-bg-success">Activo</span> } else { <span class="badge text-bg-secondary">Inactivo</span> }</td>
+                        <td>@u.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@u.Id" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                            <partial name="_BotonEliminar" model='("Eliminar", u.Id, "¿Eliminar este usuario?")' />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card card-sombra mt-3">
+    <div class="card-body small">
+        <strong>Permisos por rol</strong>
+        <ul class="mb-0 mt-1">
+            <li><strong>Administrador</strong> (Comisión RSU): acceso total, gestión de usuarios y eliminación de campañas.</li>
+            <li><strong>Docente</strong>: gestiona campañas, material educativo y reportes; puede eliminar registros.</li>
+            <li><strong>Estudiante</strong>: registra actividades, participantes, inscripciones y recolecciones (no elimina).</li>
+        </ul>
+    </div>
+</div>

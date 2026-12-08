@@ -1,0 +1,160 @@
+@model CampanaDetalleViewModel
+@{
+    var c = Model.Campana;
+    ViewData["Title"] = c.Nombre;
+    var gestiona = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Docente);
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Campañas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detalle</li>
+    </ol>
+</nav>
+
+<div class="card card-sombra mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <span class="badge @Ui.ClaseEstado(c.Estado)"><i class="bi @Ui.IconoEstado(c.Estado)"></i> @c.Estado</span>
+                <h1 class="h4 mt-2 text-eco">@c.Nombre</h1>
+                <div class="text-muted small">
+                    <i class="bi bi-calendar3"></i> @c.Fecha.ToString("dd/MM/yyyy") ·
+                    <i class="bi bi-geo-alt"></i> @c.Lugar ·
+                    <i class="bi bi-person-badge"></i> @c.Responsable
+                </div>
+                @if (!string.IsNullOrEmpty(c.Descripcion))
+                {
+                    <p class="mt-2 mb-0">@c.Descripcion</p>
+                }
+            </div>
+            @if (gestiona)
+            {
+                <div><a class="btn btn-outline-secondary btn-sm" asp-action="Editar" asp-route-id="@c.Id"><i class="bi bi-pencil"></i> Editar</a></div>
+            }
+        </div>
+        <div class="row g-3 mt-2 text-center">
+            <div class="col-6 col-md-3"><div class="fs-4 fw-semibold">@c.TotalParticipantes</div><div class="small text-muted">participantes</div></div>
+            <div class="col-6 col-md-3"><div class="fs-4 fw-semibold">@c.TotalActividades</div><div class="small text-muted">actividades</div></div>
+            <div class="col-6 col-md-3"><div class="fs-4 fw-semibold">@c.TotalKg.ToString("N1") kg</div><div class="small text-muted">recolectados (@c.TotalUnidades und.)</div></div>
+            <div class="col-6 col-md-3"><div class="fs-4 fw-semibold">@(c.MetaKg > 0 ? (c.TotalKg * 100 / c.MetaKg).ToString("N0") + " %" : "—")</div><div class="small text-muted">de la meta (@c.MetaKg.ToString("N0") kg)</div></div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-part" type="button" role="tab">Participantes (@Model.Inscritos.Count)</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-act" type="button" role="tab">Actividades (@Model.Actividades.Count)</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-rec" type="button" role="tab">Recolección (@Model.Recolecciones.Count)</button></li>
+</ul>
+<div class="tab-content card card-sombra border-top-0 rounded-top-0">
+    <!-- Participantes -->
+    <div class="tab-pane fade show active p-3" id="tab-part" role="tabpanel">
+        <form asp-action="Inscribir" asp-route-id="@c.Id" method="post" class="row g-2 mb-3">
+            <div class="col-md-6">
+                <select name="participanteId" class="form-select" required aria-label="Participante a inscribir">
+                    <option value="">— Seleccione un participante para inscribir —</option>
+                    @foreach (var p in Model.Disponibles)
+                    {
+                        <option value="@p.Id">@p.Apellidos, @p.Nombres (@p.Tipo - @p.Documento)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-eco" type="submit"><i class="bi bi-person-plus"></i> Inscribir</button>
+                <a class="btn btn-outline-secondary" asp-controller="Participantes" asp-action="Crear">Registrar nuevo participante</a>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Participante</th><th>Tipo</th><th>Documento</th><th>Inscrito</th><th>Asistió</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Inscritos)
+                    {
+                        <tr>
+                            <td>@i.ParticipanteNombre</td>
+                            <td><span class="badge @Ui.ClaseTipoParticipante(i.ParticipanteTipo)">@i.ParticipanteTipo</span></td>
+                            <td>@i.Documento</td>
+                            <td>@i.FechaInscripcion.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <form asp-action="Asistencia" asp-route-id="@c.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="participanteId" value="@i.ParticipanteId" />
+                                    <input type="hidden" name="asistio" value="@((!i.Asistio).ToString().ToLower())" />
+                                    <button type="submit" class="btn btn-sm @(i.Asistio ? "btn-success" : "btn-outline-secondary")" title="Cambiar asistencia">
+                                        <i class="bi @(i.Asistio ? "bi-check-lg" : "bi-dash")"></i> @(i.Asistio ? "Sí" : "No")
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                @if (gestiona)
+                                {
+                                    <form asp-action="Desinscribir" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('¿Retirar al participante de la campaña?');">
+                                        <input type="hidden" name="participanteId" value="@i.ParticipanteId" />
+                                        <button class="btn btn-sm btn-outline-danger" title="Retirar" aria-label="Retirar"><i class="bi bi-person-dash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Inscritos.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-muted">Aún no hay participantes inscritos.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actividades -->
+    <div class="tab-pane fade p-3" id="tab-act" role="tabpanel">
+        <a class="btn btn-eco btn-sm mb-3" asp-controller="Actividades" asp-action="Crear" asp-route-campanaId="@c.Id"><i class="bi bi-plus-lg"></i> Registrar actividad</a>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Fecha</th><th>Actividad</th><th>Tipo</th><th>Responsable</th><th class="text-end">Sensibilizados</th><th>Evidencia</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Actividades)
+                    {
+                        <tr>
+                            <td>@a.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@a.Titulo</td>
+                            <td>@a.Tipo</td>
+                            <td>@a.Responsable</td>
+                            <td class="text-end tabular">@a.NumeroAsistentes.ToString("N0")</td>
+                            <td>@if (!string.IsNullOrEmpty(a.EvidenciaUrl)) { <a href="@a.EvidenciaUrl" target="_blank" rel="noopener"><i class="bi bi-images"></i> Ver</a> }</td>
+                        </tr>
+                    }
+                    @if (Model.Actividades.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-muted">Sin actividades registradas.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recolección -->
+    <div class="tab-pane fade p-3" id="tab-rec" role="tabpanel">
+        <a class="btn btn-eco btn-sm mb-3" asp-controller="Recolecciones" asp-action="Crear" asp-route-campanaId="@c.Id"><i class="bi bi-plus-lg"></i> Registrar recolección</a>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Fecha</th><th>Tipo de residuo</th><th class="text-end">Cantidad</th><th class="text-end">Peso (kg)</th><th>Lugar</th><th>Registrado por</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Recolecciones)
+                    {
+                        <tr>
+                            <td>@r.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@r.TipoResiduo</td>
+                            <td class="text-end tabular">@r.Cantidad</td>
+                            <td class="text-end tabular">@r.PesoKg.ToString("N2")</td>
+                            <td>@r.Lugar</td>
+                            <td>@r.RegistradoPor</td>
+                        </tr>
+                    }
+                    @if (Model.Recolecciones.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-muted">Sin recolecciones registradas.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

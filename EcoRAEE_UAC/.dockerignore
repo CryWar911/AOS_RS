@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/.vscode/
+**/Dockerfile*
+**/.dockerignore
+**/docker-compose*
+**/.git
+**/.gitignore

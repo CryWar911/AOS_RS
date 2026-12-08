@@ -1,0 +1,74 @@
+@model List<CampanaDto>
+@{
+    ViewData["Title"] = "Campañas ambientales";
+    var gestiona = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Docente);
+    var estado = ViewData["Estado"] as string;
+}
+<div class="page-title">
+    <h1><i class="bi bi-calendar-event"></i> Campañas ambientales</h1>
+    @if (gestiona)
+    {
+        <a class="btn btn-eco" asp-action="Crear"><i class="bi bi-plus-lg"></i> Nueva campaña</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="estado" class="form-select" onchange="this.form.submit()" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            @foreach (var e in Catalogos.EstadosCampana)
+            {
+                <option value="@e" selected="@(e == estado)">@e</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No hay campañas registradas.</div>
+}
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        var avance = c.MetaKg > 0 ? Math.Min(100, c.TotalKg * 100 / c.MetaKg) : 0;
+        <div class="col-md-6 col-xl-4">
+            <div class="card card-sombra h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge @Ui.ClaseEstado(c.Estado)"><i class="bi @Ui.IconoEstado(c.Estado)"></i> @c.Estado</span>
+                        <small class="text-muted">@c.Fecha.ToString("dd/MM/yyyy")</small>
+                    </div>
+                    <h2 class="h6 fw-semibold">@c.Nombre</h2>
+                    <div class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt"></i> @c.Lugar<br />
+                        <i class="bi bi-person-badge"></i> @c.Responsable
+                    </div>
+                    <div class="d-flex gap-3 small mb-2">
+                        <span title="Participantes"><i class="bi bi-people"></i> @c.TotalParticipantes</span>
+                        <span title="Actividades"><i class="bi bi-megaphone"></i> @c.TotalActividades</span>
+                        <span title="Recolectado"><i class="bi bi-box-seam"></i> @c.TotalKg.ToString("N1") kg</span>
+                    </div>
+                    @if (c.MetaKg > 0)
+                    {
+                        <div class="small text-muted">Meta: @c.MetaKg.ToString("N0") kg (@avance.ToString("N0") %)</div>
+                        <div class="progress mb-2" style="height: 6px;" role="progressbar" aria-valuenow="@((int)avance)" aria-valuemin="0" aria-valuemax="100" aria-label="Avance de la meta">
+                            <div class="progress-bar bg-success" style="width: @avance.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                        </div>
+                    }
+                    <div class="mt-auto d-flex gap-1 pt-2">
+                        <a class="btn btn-sm btn-outline-eco" asp-action="Detalle" asp-route-id="@c.Id"><i class="bi bi-eye"></i> Ver detalle</a>
+                        @if (gestiona)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@c.Id" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                        }
+                        @if (User.IsInRole(Roles.Administrador))
+                        {
+                            <partial name="_BotonEliminar" model='("Eliminar", c.Id, "¿Eliminar la campaña y todas sus actividades e inscripciones?")' />
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

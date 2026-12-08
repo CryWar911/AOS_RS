@@ -1,0 +1,60 @@
+@model ParticipanteDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Nuevo participante" : "Editar participante";
+}
+<div class="page-title">
+    <h1><i class="bi bi-person-vcard"></i> @ViewData["Title"]</h1>
+</div>
+
+<div class="card card-sombra">
+    <div class="card-body">
+        <form asp-action="@(nuevo ? "Crear" : "Editar")" asp-route-id="@(nuevo ? null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Tipo" class="form-label">Tipo de participante</label>
+                    <select asp-for="Tipo" asp-items="Ui.Lista(Catalogos.TiposParticipante)" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Documento" class="form-label"></label>
+                    <input asp-for="Documento" class="form-control" />
+                    <span asp-validation-for="Documento" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4"></div>
+                <div class="col-md-6">
+                    <label asp-for="Nombres" class="form-label"></label>
+                    <input asp-for="Nombres" class="form-control" />
+                    <span asp-validation-for="Nombres" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Apellidos" class="form-label"></label>
+                    <input asp-for="Apellidos" class="form-control" />
+                    <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" type="email" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Telefono" class="form-label"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Procedencia" class="form-label"></label>
+                    <input asp-for="Procedencia" class="form-control" placeholder="Escuela profesional o distrito" />
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-eco"><i class="bi bi-save"></i> Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

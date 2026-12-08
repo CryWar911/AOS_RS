@@ -1,0 +1,64 @@
+@model List<ParticipanteDto>
+@{
+    ViewData["Title"] = "Participantes";
+    var gestiona = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Docente);
+    var tipo = ViewData["Tipo"] as string;
+}
+<div class="page-title">
+    <h1><i class="bi bi-people"></i> Participantes y beneficiarios</h1>
+    <a class="btn btn-eco" asp-action="Crear"><i class="bi bi-person-plus"></i> Nuevo participante</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="tipo" class="form-select" aria-label="Filtrar por tipo">
+            <option value="">Todos los tipos</option>
+            @foreach (var t in Catalogos.TiposParticipante)
+            {
+                <option value="@t" selected="@(t == tipo)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <input type="search" name="buscar" value="@ViewData["Buscar"]" class="form-control" placeholder="Buscar por nombre, apellido o documento" aria-label="Buscar" />
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-eco" type="submit"><i class="bi bi-search"></i> Buscar</button></div>
+</form>
+
+<div class="card card-sombra">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Apellidos y nombres</th><th>Tipo</th><th>DNI / Código</th><th>Procedencia</th><th>Contacto</th><th class="text-end">Campañas</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Apellidos, @p.Nombres</td>
+                        <td><span class="badge @Ui.ClaseTipoParticipante(p.Tipo)">@p.Tipo</span></td>
+                        <td>@p.Documento</td>
+                        <td class="small">@p.Procedencia</td>
+                        <td class="small">@p.Correo @if (!string.IsNullOrEmpty(p.Telefono)) { <br /><i class="bi bi-telephone"></i> @p.Telefono }</td>
+                        <td class="text-end tabular">@p.TotalCampanas</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.Id" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                            @if (gestiona)
+                            {
+                                <partial name="_BotonEliminar" model='("Eliminar", p.Id, "¿Eliminar al participante y sus inscripciones?")' />
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-muted p-3">No se encontraron participantes.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">
+        @Model.Count registros ·
+        @Model.Count(p => p.Tipo == "Estudiante") estudiantes ·
+        @Model.Count(p => p.Tipo == "Docente") docentes ·
+        @Model.Count(p => p.Tipo == "Beneficiario") beneficiarios
+    </div>
+</div>

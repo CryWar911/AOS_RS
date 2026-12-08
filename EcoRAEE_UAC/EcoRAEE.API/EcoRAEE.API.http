@@ -1,0 +1,43 @@
+### Pruebas rápidas de EcoRAEE.API desde Visual Studio
+### (en Docker cambie la URL a http://localhost:8090)
+@api = https://localhost:7277
+
+### 1. Indicadores públicos (sin token)
+GET {{api}}/api/reportes/indicadores
+
+### 2. Iniciar sesión (copie el "token" de la respuesta en @token)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "docente@uandina.edu.pe",
+  "password": "Docente123*"
+}
+
+###
+@token = PEGUE_AQUI_EL_TOKEN
+
+### 3. Campañas
+GET {{api}}/api/campanas
+
+### 4. Participantes inscritos en la campaña 1
+GET {{api}}/api/campanas/1/participantes
+Authorization: Bearer {{token}}
+
+### 5. Registrar una recolección de RAEE
+POST {{api}}/api/recolecciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "campanaId": 3,
+  "tipoResiduo": "Celulares y tablets",
+  "cantidad": 10,
+  "pesoKg": 2.5,
+  "lugar": "Plaza de Armas del Cusco",
+  "fecha": "2026-12-12"
+}
+
+### 6. Reporte general para RSU (Administrador o Docente)
+GET {{api}}/api/reportes/general
+Authorization: Bearer {{token}}

@@ -1,0 +1,62 @@
+# ============================================================
+#  EcoRAEE UAC - Orquestación de servicios con Docker Compose
+#  Servicios: db (MySQL 8) -> api (EcoRAEE.API) -> web (EcoRAEE.Web)
+#
+#  Todo el sistema:      docker compose up -d --build
+#  Solo base de datos:   docker compose up -d db   (para trabajar con VS 2022)
+#  Apagar:               docker compose down
+#  Apagar y borrar BD:   docker compose down -v
+# ============================================================
+name: ecoraee_uac
+
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: rsu-ecoraee-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: EcoRaee2026
+      MYSQL_DATABASE: bd_ecoraee
+      TZ: America/Lima
+    ports:
+      - "3308:3306"
+    volumes:
+      - ecoraee_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pEcoRaee2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: EcoRAEE.API/Dockerfile
+    container_name: rsu-ecoraee-api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=bd_ecoraee;User=root;Password=EcoRaee2026;"
+      TZ: America/Lima
+    ports:
+      - "8090:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: EcoRAEE.Web/Dockerfile
+    container_name: rsu-ecoraee-web
+    restart: always
+    depends_on:
+      - api
+    environment:
+      ApiSettings__BaseUrl: "http://api:8080/"
+      TZ: America/Lima
+    ports:
+      - "8091:8080"
+
+volumes:
+  ecoraee_data:

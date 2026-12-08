@@ -1,0 +1,61 @@
+﻿@model CampanaDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Nueva campaña" : "Editar campaña";
+}
+<div class="page-title">
+    <h1><i class="bi bi-calendar-event"></i> @ViewData["Title"]</h1>
+</div>
+
+<div class="card card-sombra">
+    <div class="card-body">
+        <form asp-action="@(nuevo ? "Crear" : "Editar")" asp-route-id="@(nuevo ? null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Nombre" class="form-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Fecha" class="form-label"></label>
+                    <input asp-for="Fecha" class="form-control" />
+                    <span asp-validation-for="Fecha" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Lugar" class="form-label"></label>
+                    <input asp-for="Lugar" class="form-control" />
+                    <span asp-validation-for="Lugar" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Responsable" class="form-label"></label>
+                    <input asp-for="Responsable" class="form-control" />
+                    <span asp-validation-for="Responsable" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Estado" class="form-label"></label>
+                    <select asp-for="Estado" asp-items="Ui.Lista(Catalogos.EstadosCampana)" class="form-select"></select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MetaKg" class="form-label"></label>
+                    <input asp-for="MetaKg" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="MetaKg" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Descripcion" class="form-label"></label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-eco"><i class="bi bi-save"></i> Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

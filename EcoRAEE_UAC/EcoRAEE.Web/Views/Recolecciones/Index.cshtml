@@ -1,0 +1,67 @@
+@model List<RecoleccionDto>
+@{
+    ViewData["Title"] = "Recolección de RAEE";
+    var gestiona = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Docente);
+    var tipoResiduo = ViewData["TipoResiduo"] as string;
+}
+<div class="page-title">
+    <h1><i class="bi bi-box-seam"></i> Recolección de RAEE</h1>
+    <a class="btn btn-eco" asp-action="Crear"><i class="bi bi-plus-lg"></i> Registrar recolección</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="campanaId" asp-items="ViewBag.Campanas" class="form-select" aria-label="Filtrar por campaña">
+            <option value="">Todas las campañas</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="tipoResiduo" class="form-select" aria-label="Filtrar por tipo de residuo">
+            <option value="">Todos los tipos de residuo</option>
+            @foreach (var t in Catalogos.TiposResiduo)
+            {
+                <option value="@t" selected="@(t == tipoResiduo)">@t</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-eco" type="submit"><i class="bi bi-funnel"></i> Filtrar</button></div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-4"><div class="card kpi p-3"><div class="valor">@Model.Sum(r => r.PesoKg).ToString("N1") kg</div><div class="etiqueta">peso total</div></div></div>
+    <div class="col-sm-4"><div class="card kpi p-3"><div class="valor">@Model.Sum(r => r.Cantidad).ToString("N0")</div><div class="etiqueta">aparatos / unidades</div></div></div>
+    <div class="col-sm-4"><div class="card kpi p-3"><div class="valor">@Model.Count</div><div class="etiqueta">registros</div></div></div>
+</div>
+
+<div class="card card-sombra">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Fecha</th><th>Tipo de residuo</th><th class="text-end">Cantidad</th><th class="text-end">Peso (kg)</th><th>Lugar</th><th>Campaña</th><th>Registrado por</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@r.TipoResiduo</td>
+                        <td class="text-end tabular">@r.Cantidad.ToString("N0")</td>
+                        <td class="text-end tabular">@r.PesoKg.ToString("N2")</td>
+                        <td>@r.Lugar</td>
+                        <td class="small">@(r.CampanaNombre ?? "—")</td>
+                        <td class="small">@r.RegistradoPor</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@r.Id" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                            @if (gestiona)
+                            {
+                                <partial name="_BotonEliminar" model='("Eliminar", r.Id, "¿Eliminar este registro de recolección?")' />
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-muted p-3">No hay registros de recolección.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

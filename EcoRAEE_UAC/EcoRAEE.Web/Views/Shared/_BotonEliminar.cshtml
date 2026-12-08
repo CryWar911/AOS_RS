@@ -1,0 +1,8 @@
+@* Uso: <partial name="_BotonEliminar" model='("Eliminar", id, "¿Eliminar ...?")' /> *@
+@model (string accion, int id, string pregunta)
+<form asp-action="@Model.accion" asp-route-id="@Model.id" method="post" class="d-inline"
+      onsubmit="return confirm('@Model.pregunta');">
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar">
+        <i class="bi bi-trash"></i>
+    </button>
+</form>
